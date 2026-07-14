@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>안녕! 나의 하루 - IEP 맞춤형 인사 교육 앱</title>
+    <!-- Tailwind CSS 및 FontAwesome 로드 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #F0FDF4; /* 산뜻한 파스텔톤 초록 */
+        }
+        .kids-font {
+            font-family: 'Nanum Pen Script', cursive;
+        }
+        /* 애니메이션 효과 */
+        @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+        .bounce-active {
+            animation: bounce-gentle 2s infinite ease-in-out;
+        }
+        .pulse-accent {
+            box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4);
+            animation: pulse-ring 1.5s infinite;
+        }
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(79, 70, 229, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b-4 border-emerald-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <span class="text-3xl">🌸</span>
+                <div>
+                    <h1 class="font-bold text-xl text-emerald-800 flex items-center gap-2">
+                        안녕! 나의 하루
+                        <span class="bg-emerald-100 text-emerald-800 text-xs px-2.5 py-0.5 rounded-full font-semibold border border-emerald-300">IEP 훈련용</span>
+                    </h1>
+                    <p class="text-xs text-slate-500">학생 맞춤형 비언어적·언어적 인사 통합 학습 프로그램</p>
+                </div>
+            </div>
+            
+            <!-- 별 획득 보상 스코어 -->
+            <div class="flex items-center gap-2 bg-amber-50 border-2 border-amber-300 px-3 py-1.5 rounded-full shadow-inner">
+                <span class="text-xl text-amber-500 animate-spin" style="animation-duration: 4s;"><i class="fa-solid fa-star"></i></span>
+                <span class="font-bold text-amber-800 text-lg" id="star-count">0</span>
+                <span class="text-xs text-amber-600 font-semibold">성장 포인트</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="max-w-4xl w-full mx-auto p-4 flex-grow flex flex-col justify-start">
+        
+        <!-- 세션 탭 버튼 -->
+        <div class="grid grid-cols-3 gap-2 mb-6">
+            <button onclick="switchTab('aac')" id="tab-aac" class="tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-white border-indigo-500 text-indigo-700 shadow-md">
+                <span class="text-2xl">🗳️</span>
+                <span class="text-sm sm:text-base">상황별 인사 카드 (AAC)</span>
+            </button>
+            <button onclick="switchTab('mirror')" id="tab-mirror" class="tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-slate-100 border-transparent text-slate-600 hover:bg-slate-50">
+                <span class="text-2xl">🪞</span>
+                <span class="text-sm sm:text-base">눈맞춤 & 미소 연습</span>
+            </button>
+            <button onclick="switchTab('daily')" id="tab-daily" class="tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-slate-100 border-transparent text-slate-600 hover:bg-slate-50">
+                <span class="text-2xl">📅</span>
+                <span class="text-sm sm:text-base">오늘의 미션 일지</span>
+            </button>
+        </div>
+
+        <!-- 1. AAC 인사 카드 선택 영역 -->
+        <section id="view-aac" class="view-section block bg-white rounded-3xl p-6 shadow-lg border-2 border-slate-100 flex-grow flex flex-col justify-between">
+            <div>
+                <!-- 안내 타이틀 -->
+                <div class="flex items-center justify-between mb-4 border-b pb-3">
+                    <span class="bg-indigo-100 text-indigo-700 text-sm font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-gamepad mr-1"></i> 상황에 어울리는 인사 선택하기</span>
+                    <button onclick="speakScenario()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-600 text-sm font-semibold py-1 px-3 rounded-lg flex items-center gap-1 border border-indigo-200 transition">
+                        <i class="fa-solid fa-volume-high"></i> 소리로 듣기
+                    </button>
+                </div>
+
+                <!-- 상황 박스 -->
+                <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-5 mb-6 relative overflow-hidden">
+                    <div class="absolute top-2 right-3 text-7xl opacity-10" id="scenario-bg-emoji">🏫</div>
+                    <p class="text-xs font-bold text-indigo-500 uppercase tracking-wider mb-1">상황 질문</p>
+                    <h3 id="scenario-text" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed">
+                        아침에 교문에 들어서는데 멀리서 교장선생님께서 웃으며 걸어오고 계세요. 어떻게 해야 할까요?
+                    </h3>
+                </div>
+
+                <!-- 카드 목록 (2가지 시각적 대안 카드 - 특수교육 최적화) -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+                    <!-- 카드 1 -->
+                    <button id="card-0" onclick="checkAnswer(0)" class="option-card bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 p-6 rounded-2xl text-left transition duration-200 flex items-center gap-4 group">
+                        <div id="card-icon-0" class="text-5xl bg-white p-3 rounded-2xl shadow-sm border group-hover:scale-105 transition-transform">🙇‍♂️</div>
+                        <div>
+                            <span class="text-sm font-bold text-slate-400 block mb-0.5">선택지 1</span>
+                            <p id="card-text-0" class="text-base sm:text-lg font-bold text-slate-700 group-hover:text-indigo-800">선생님과 부드럽게 눈을 마주치고 허리를 약간 숙여서 "안녕하세요!" 인사해요.</p>
+                        </div>
+                    </button>
+
+                    <!-- 카드 2 -->
+                    <button id="card-1" onclick="checkAnswer(1)" class="option-card bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 p-6 rounded-2xl text-left transition duration-200 flex items-center gap-4 group">
+                        <div id="card-icon-1" class="text-5xl bg-white p-3 rounded-2xl shadow-sm border group-hover:scale-105 transition-transform">🏃‍♂️</div>
+                        <div>
+                            <span class="text-sm font-bold text-slate-400 block mb-0.5">선택지 2</span>
+                            <p id="card-text-1" class="text-base sm:text-lg font-bold text-slate-700 group-hover:text-indigo-800">부끄러워서 모른 체하며 핸드폰을 보고 지나가요.</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 하단 피드백 영역 및 다음 질문 -->
+            <div class="flex items-center justify-between border-t pt-4">
+                <div id="feedback-msg" class="text-base font-bold text-slate-500">인사 카드를 직접 하나 선택해볼까요?</div>
+                <button onclick="nextScenario()" id="btn-next" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-6 rounded-xl flex items-center gap-2 shadow-lg transition">
+                    다음 연습으로 넘어가기 <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- 2. 눈맞춤 및 표정 관찰 거울 영역 -->
+        <section id="view-mirror" class="view-section hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-slate-100 flex-grow flex flex-col">
+            <div class="flex items-center justify-between mb-4 border-b pb-3">
+                <span class="bg-teal-100 text-teal-700 text-sm font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-face-smile mr-1"></i> 눈맞춤 및 미소 거울 훈련</span>
+                <span class="text-xs text-slate-500 font-semibold"><i class="fa-solid fa-video mr-1"></i> 거울 연습(카메라) 지원</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch flex-grow">
+                <!-- 카메라/모델링 패널 -->
+                <div class="bg-slate-100 rounded-2xl overflow-hidden border border-slate-200 flex flex-col justify-between items-center p-4 relative min-h-[300px]">
+                    <div class="absolute top-2 left-2 z-10 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full flex items-center gap-1">
+                        <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span> 실시간 거울 화면
+                    </div>
+                    
+                    <!-- 카메라 피드 또는 대체 시각 가이드 -->
+                    <div id="webcam-container" class="w-full flex-grow flex flex-col items-center justify-center relative bg-slate-800 rounded-xl overflow-hidden min-h-[220px]">
+                        <video id="video" class="w-full h-full object-cover hidden" autoplay playsinline></video>
+                        
+                        <!-- 카메라 대체 플레이스홀더 (카메라 비활성화 상태거나 특수교육 아바타 예시) -->
+                        <div id="camera-fallback" class="text-center p-6 text-slate-300">
+                            <span class="text-6xl block mb-3 animate-bounce" style="animation-duration: 3s">😊</span>
+                            <p class="font-bold text-slate-200 mb-2">실제 거울을 켜보세요!</p>
+                            <p class="text-xs text-slate-400">카메라를 켜서 자신의 멋진 표정을 보며 연습하거나 아래 가이드를 따라서 미소를 지어보세요.</p>
+                        </div>
+                    </div>
+
+                    <!-- 카메라 켜기/끄기 조작 버튼 -->
+                    <div class="mt-3 flex gap-2 w-full">
+                        <button onclick="toggleCamera()" class="flex-grow bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-3 text-sm rounded-xl flex items-center justify-center gap-1.5 shadow transition">
+                            <i class="fa-solid fa-camera"></i> <span id="camera-btn-text">카메라 거울 켜기</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 시각 모델링 및 표정 자율 선택 바 -->
+                <div class="flex flex-col justify-between bg-slate-50 rounded-2xl p-4 border border-slate-200">
+                    <div>
+                        <h4 class="font-bold text-slate-800 text-lg mb-2"><i class="fa-regular fa-lightbulb text-teal-600 mr-1"></i> 밝고 부드러운 표정 연습</h4>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                            상대방을 향해 <strong>부드럽게 미소</strong>를 지으면 상대방도 내 마음을 잘 알 수 있어요. 아래 캐릭터들의 표정을 천천히 따라해보세요!
+                        </p>
+                        
+                        <!-- 표정 가이드 카드 (인터랙티브) -->
+                        <div class="space-y-2">
+                            <button onclick="selectExpressionGuide('eye')" class="w-full p-3 rounded-xl border-2 border-transparent bg-white hover:bg-teal-50 text-left transition flex items-center gap-3">
+                                <span class="text-3xl">👀</span>
+                                <div>
+                                    <h5 class="font-bold text-slate-800 text-sm">단계 1: 다정하게 시선 맞추기</h5>
+                                    <p class="text-xs text-slate-500">인사하고 싶은 사람의 눈을 부드럽게 바라봐요.</p>
+                                </div>
+                            </button>
+                            <button onclick="selectExpressionGuide('smile')" class="w-full p-3 rounded-xl border-2 border-transparent bg-white hover:bg-teal-50 text-left transition flex items-center gap-3">
+                                <span class="text-3xl">😊</span>
+                                <div>
+                                    <h5 class="font-bold text-slate-800 text-sm">단계 2: 입꼬리를 살짝 올리기</h5>
+                                    <p class="text-xs text-slate-500">거울 속 내 입꼬리를 슬며시 올리며 행복한 미소를 만들어요.</p>
+                                </div>
+                            </button>
+                            <button onclick="selectExpressionGuide('bow')" class="w-full p-3 rounded-xl border-2 border-transparent bg-white hover:bg-teal-50 text-left transition flex items-center gap-3">
+                                <span class="text-3xl">🙇‍♂️</span>
+                                <div>
+                                    <h5 class="font-bold text-slate-800 text-sm">단계 3: 고개 가볍게 숙이기</h5>
+                                    <p class="text-xs text-slate-500">눈맞춤 상태에서 고개를 까딱하며 허리를 숙여요.</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 완수 확인 인터랙션 -->
+                    <div class="mt-4 pt-3 border-t">
+                        <button onclick="confirmExpressionSuccess()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-lg transition">
+                            <i class="fa-solid fa-face-laugh-beam"></i> 예쁘게 표정 짓기 연습 완료!
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. 성장 목표 미션 체크리스트 -->
+        <section id="view-daily" class="view-section hidden bg-white rounded-3xl p-6 shadow-lg border-2 border-slate-100 flex-grow flex flex-col justify-between">
+            <div>
+                <!-- 안내 타이틀 -->
+                <div class="flex items-center justify-between mb-4 border-b pb-3">
+                    <span class="bg-amber-100 text-amber-700 text-sm font-bold px-3 py-1 rounded-full"><i class="fa-solid fa-list-check mr-1"></i> 하루 일과 맞춤 미션</span>
+                    <span class="text-xs text-slate-500 font-semibold" id="current-date">2026년 7월 14일 화요일</span>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5 leading-relaxed">
+                    실제 학교 생활 중 아래의 인사 미션을 달성하고 부모님 또는 선생님의 격려와 함께 체크해보세요!
+                </p>
+
+                <!-- 미션 체크 리스트 -->
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-4 bg-amber-50/50 border border-amber-100 rounded-2xl hover:bg-amber-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🏫</span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">아침 등교할 때 교사 눈맞춤 인사하기</h4>
+                                <p class="text-xs text-slate-500">교실에 들어설 때 선생님과 눈을 맞추고 고개를 숙여요.</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleMission(1, this)" class="mission-btn bg-white hover:bg-amber-100 text-slate-400 border border-slate-200 hover:border-amber-400 p-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition">
+                            <i class="fa-regular fa-square"></i> 완료하기
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-amber-50/50 border border-amber-100 rounded-2xl hover:bg-amber-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">👋</span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">친구들이 인사할 때 반갑게 미소짓기</h4>
+                                <p class="text-xs text-slate-500">친구의 먼저 던진 인사에 손을 흔들며 밝게 응해요.</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleMission(2, this)" class="mission-btn bg-white hover:bg-amber-100 text-slate-400 border border-slate-200 hover:border-amber-400 p-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition">
+                            <i class="fa-regular fa-square"></i> 완료하기
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between p-4 bg-amber-50/50 border border-amber-100 rounded-2xl hover:bg-amber-50 transition">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl">🗳️</span>
+                            <div>
+                                <h4 class="font-bold text-slate-800 text-sm sm:text-base">알맞은 상황의 AAC 대안 카드 고르기</h4>
+                                <p class="text-xs text-slate-500">연습 모드 게임에서 3번 이상 올바른 정답을 선택했어요.</p>
+                            </div>
+                        </div>
+                        <button id="aac-mission-btn" onclick="toggleMission(3, this)" class="mission-btn bg-white hover:bg-amber-100 text-slate-400 border border-slate-200 hover:border-amber-400 p-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition">
+                            <i class="fa-regular fa-square"></i> 완료하기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 미션 요약 보상 -->
+            <div class="bg-indigo-50 rounded-2xl p-4 mt-6 border border-indigo-100 text-center">
+                <span class="text-xs text-indigo-500 font-bold block mb-1">우리 아이 성장 일지 피드백</span>
+                <p id="mission-summary-txt" class="font-bold text-indigo-900 text-sm sm:text-base">
+                    오늘의 실생활 약속 미션이 아직 남아있어요. 하나씩 실천하고 별을 모아봐요! 🌟
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 칭찬 팝업 레이어 (오버레이) -->
+    <div id="reward-modal" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+        <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-amber-300 transform scale-95 transition-all duration-300 relative overflow-hidden" id="modal-content">
+            <!-- 축하용 폭죽 캔버스 배경 -->
+            <canvas id="confetti-canvas" class="absolute inset-0 pointer-events-none z-0"></canvas>
+            
+            <div class="relative z-10">
+                <div class="text-6xl mb-4 animate-bounce">✨🏆✨</div>
+                <h3 class="text-2xl font-black text-slate-800 mb-2">대단해요! 정말 멋져요</h3>
+                <p id="modal-msg" class="text-sm text-slate-600 mb-6 leading-relaxed">
+                    상황에 딱 알맞은 예쁜 카드를 멋지게 찾아냈어요. 인사를 아주 잘 하는 어린이군요!
+                </p>
+                <div class="bg-amber-50 py-3 rounded-2xl mb-6 border border-amber-200 flex items-center justify-center gap-2">
+                    <span class="text-2xl text-amber-500"><i class="fa-solid fa-star"></i></span>
+                    <span class="font-extrabold text-xl text-amber-800">+1 성장 포인트 획득!</span>
+                </div>
+                <button onclick="closeModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3.5 px-6 rounded-2xl shadow-lg transition">
+                    계속해서 연습하기
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 하단 푸터 및 제작 정보 -->
+    <footer class="bg-slate-800 text-slate-400 py-6 text-center text-xs border-t-4 border-slate-700">
+        <div class="max-w-4xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="text-left">
+                <p class="font-bold text-slate-300 text-sm">특수학급 IEP 맞춤 디지털 교육 솔루션</p>
+                <p class="mt-1">초등 특수 국어과 3-5월 단계별 성장 목표 기반 애플리케이션</p>
+            </div>
+            <div class="text-right text-slate-500">
+                <p>&copy; 2026 IEP 교육 협력 시스템. All rights reserved.</p>
+                <p class="mt-0.5">상담 및 문의: 학교 특수교실</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /* --- 앱 상태 전역 변수 설정 --- */
+        let stars = 0;
+        let currentScenarioIdx = 0;
+        let webcamStream = null;
+        let correctAnswersCount = 0;
+
+        // 오늘 날짜 표시 한국어 변환
+        const days = ['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'];
+        const today = new Date();
+        document.getElementById('current-date').textContent = `${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 ${days[today.getDay()]}`;
+
+        // 5월 성취 기준: AAC 2지선다 문제은행 시나리오 데이터셋 정의
+        const scenarios = [
+            {
+                text: "아침에 교문 앞에 교장 선생님이 계십니다. 어떻게 인사할까요?",
+                emoji: "🏫",
+                options: [
+                    { icon: "🙇‍♂️", text: "눈을 살짝 맞추고 고개를 숙여 '안녕하세요!' 하고 인사해요.", isCorrect: true },
+                    { icon: "🏃‍♂️", text: "부끄러워서 모르는 체 다른 데를 쳐다보며 뛰어가요.", isCorrect: false }
+                ]
+            },
+            {
+                text: "교실에서 친구가 밝은 얼굴로 다가와 '안녕!' 손을 흔듭니다. 어떻게 대답해줄까요?",
+                emoji: "👋",
+                options: [
+                    { icon: "🫣", text: "무서운 표정이나 어색한 무관심으로 가만히 가만히 자리에 앉아있어요.", isCorrect: false },
+                    { icon: "😊", text: "친구의 눈을 쳐다보고 방긋 웃으며 같이 손을 흔들어 '안녕!' 해요.", isCorrect: true }
+                ]
+            },
+            {
+                text: "새로 전학 온 친구를 만났습니다. 말로 소리내어 말하기 쑥스러울 때 활용할 수 있는 보조 카드는?",
+                emoji: "🗳️",
+                options: [
+                    { icon: "📇", text: "'반가워'라고 쓰여진 직관적인 그림 카드를 찾아 먼저 내밀어줘요.", isCorrect: true },
+                    { icon: "🤐", text: "입을 꾹 다물고 말없이 손을 밀치며 뒷걸음쳐요.", isCorrect: false }
+                ]
+            },
+            {
+                text: "하교할 때 실내화 가방을 정리하고 복도에서 담임 선생님을 만났습니다. 어떻게 작별 인사를 할까요?",
+                emoji: "🎒",
+                options: [
+                    { icon: "🏃‍♀️", text: "선생님을 밀치고 문 밖으로 소리지르며 뛰쳐나가요.", isCorrect: false },
+                    { icon: "🙇‍♀️", text: "선생님을 다정하게 바라보며 '선생님 안녕히 계세요!'라고 차분하게 인사해요.", isCorrect: true }
+                ]
+            }
+        ];
+
+        /* --- 탭 스위칭 컨트롤 로직 --- */
+        function switchTab(tabId) {
+            // 모든 뷰 가리기
+            document.querySelectorAll('.view-section').forEach(view => {
+                view.classList.add('hidden');
+            });
+            // 탭 버튼 비활성화 스타일 처리
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-slate-100 border-transparent text-slate-600 hover:bg-slate-50";
+            });
+
+            // 지정 탭 열기
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+
+            // 활성화 버튼 테두리 하이라이팅 변경
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            if (tabId === 'aac') {
+                activeBtn.className = "tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-white border-indigo-500 text-indigo-700 shadow-md";
+            } else if (tabId === 'mirror') {
+                activeBtn.className = "tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-white border-teal-500 text-teal-700 shadow-md";
+            } else if (tabId === 'daily') {
+                activeBtn.className = "tab-btn py-3 px-2 text-center rounded-2xl font-bold border-b-4 transition-all flex flex-col items-center justify-center gap-1 bg-white border-amber-500 text-amber-700 shadow-md";
+            }
+
+            // 카메라가 켜진 상태에서 다른 탭으로 이동할 경우 안전하게 카메라 오프
+            if (tabId !== 'mirror' && webcamStream) {
+                stopCamera();
+            }
+        }
+
+        /* --- AAC 카드 문제 연출 및 논리 제어 --- */
+        function loadScenario() {
+            const current = scenarios[currentScenarioIdx];
+            document.getElementById('scenario-text').textContent = current.text;
+            document.getElementById('scenario-bg-emoji').textContent = current.emoji;
+
+            // 옵션 2개 초기화 대입
+            document.getElementById('card-text-0').textContent = current.options[0].text;
+            document.getElementById('card-icon-0').textContent = current.options[0].icon;
+            document.getElementById('card-text-1').textContent = current.options[1].text;
+            document.getElementById('card-icon-1').textContent = current.options[1].icon;
+
+            // 카드 스타일 초기 리셋
+            document.querySelectorAll('.option-card').forEach(card => {
+                card.className = "option-card bg-slate-50 hover:bg-indigo-50 border-2 border-slate-200 hover:border-indigo-400 p-6 rounded-2xl text-left transition duration-200 flex items-center gap-4 group cursor-pointer";
+            });
+
+            document.getElementById('feedback-msg').textContent = "인사 카드를 직접 하나 선택해볼까요?";
+            document.getElementById('feedback-msg').className = "text-base font-bold text-slate-500";
+            document.getElementById('btn-next').classList.add('hidden');
+
+            // 문제 자동 TTS 읽어주기
+            speakScenario();
+        }
+
+        // TTS 읽기 함수
+        function speakScenario() {
+            if ('speechSynthesis' in window) {
+                // 한창 재생중이면 초기화 후 재생
+                window.speechSynthesis.cancel();
+                
+                const current = scenarios[currentScenarioIdx];
+                const utterance = new SpeechSynthesisUtterance(current.text);
+                utterance.lang = 'ko-KR';
+                utterance.rate = 1.0; // 아동/특수교육 친화 속도
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        // 정답 검출 로직
+        function checkAnswer(selectedIndex) {
+            const current = scenarios[currentScenarioIdx];
+            const isCorrect = current.options[selectedIndex].isCorrect;
+
+            const selectedCard = document.getElementById(`card-${selectedIndex}`);
+            const otherCard = document.getElementById(`card-${selectedIndex === 0 ? 1 : 0}`);
+
+            // 중복 클릭 비활성화
+            document.querySelectorAll('.option-card').forEach(card => card.classList.add('pointer-events-none'));
+
+            if (isCorrect) {
+                // 성공 효과 연출
+                selectedCard.className = "option-card bg-emerald-50 border-4 border-emerald-500 p-6 rounded-2xl text-left transition flex items-center gap-4 group";
+                document.getElementById('feedback-msg').textContent = "정답입니다! 훌륭하게 찾아냈어요. 👍";
+                document.getElementById('feedback-msg').className = "text-base font-bold text-emerald-600";
+                
+                correctAnswersCount++;
+                if (correctAnswersCount >= 3) {
+                    // 미션 성공 플래그 활성화
+                    const aacMissionBtn = document.getElementById('aac-mission-btn');
+                    if (aacMissionBtn) {
+                        aacMissionBtn.classList.remove('text-slate-400', 'border-slate-200');
+                        aacMissionBtn.classList.add('bg-amber-100', 'border-amber-400', 'text-amber-800');
+                    }
+                }
+
+                // 칭찬 피드백 모달 트리거
+                showRewardModal("상황에 맞는 훌륭한 인사를 아주 완벽하게 잘 선택했습니다. 상대방 기분이 매우 좋아질 것 같군요!");
+                
+                // Web Audio API 효과음 (띵동)
+                playAudioTone(523.25, 0.1, 0.1); // C5
+                setTimeout(() => playAudioTone(659.25, 0.15, 0.1), 100); // E5
+            } else {
+                // 실패 효과 및 유도 연출
+                selectedCard.className = "option-card bg-rose-50 border-4 border-rose-300 p-6 rounded-2xl text-left transition flex items-center gap-4 opacity-75";
+                otherCard.className = "option-card bg-indigo-50 border-4 border-indigo-500 p-6 rounded-2xl text-left transition flex items-center gap-4 animate-bounce";
+                
+                document.getElementById('feedback-msg').textContent = "앗! 다른 카드가 좀 더 어울릴 것 같아요. 다시 한번 확인해볼까요?";
+                document.getElementById('feedback-msg').className = "text-base font-bold text-rose-500";
+                
+                playAudioTone(220, 0.3, 0.1); // 부저음 느낌의 낮은 톤
+                
+                // 다시 한 번 풀 수 있게 대화식 유도 후 2초뒤 해제
+                setTimeout(() => {
+                    document.querySelectorAll('.option-card').forEach(card => card.classList.remove('pointer-events-none'));
+                }, 2000);
+            }
+
+            // '다음 연습' 활성화
+            document.getElementById('btn-next').classList.remove('hidden');
+        }
+
+        // 다음 상황 진행 로직
+        function nextScenario() {
+            currentScenarioIdx = (currentScenarioIdx + 1) % scenarios.length;
+            loadScenario();
+        }
+
+        /* --- STREAMING_CHUNK: 웹캠 및 가이드 제어 로직 --- */
+        // 카메라 거울 작동 로직
+        async function toggleCamera() {
+            const video = document.getElementById('video');
+            const fallback = document.getElementById('camera-fallback');
+            const btnText = document.getElementById('camera-btn-text');
+
+            if (!webcamStream) {
+                try {
+                    // 특수교육용 탭의 웹캠 연동
+                    webcamStream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { width: 320, height: 240, facingMode: "user" } 
+                    });
+                    video.srcObject = webcamStream;
+                    video.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                    btnText.textContent = "거울 화면 끄기";
+                } catch (err) {
+                    console.error("Camera access failed:", err);
+                    alert("카메라 사용 권한이 거부되었거나 지원하지 않는 기기입니다. 대신 화면 가이드를 사용하여 미소를 연습할 수 있습니다.");
+                }
+            } else {
+                stopCamera();
+            }
+        }
+
+        function stopCamera() {
+            const video = document.getElementById('video');
+            const fallback = document.getElementById('camera-fallback');
+            const btnText = document.getElementById('camera-btn-text');
+
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                webcamStream = null;
+            }
+            video.srcObject = null;
+            video.classList.add('hidden');
+            fallback.classList.remove('hidden');
+            btnText.textContent = "카메라 거울 켜기";
+        }
+
+        // 미소 거울 표정 선택 가이드 인터랙션
+        function selectExpressionGuide(type) {
+            let guideMsg = "";
+            let emoji = "😊";
+            
+            if (type === 'eye') {
+                guideMsg = "선생님이나 친구의 눈을 향해 부드럽게 초점을 맞춰요. 3초간 시선을 유지해보세요!";
+                emoji = "👀";
+                playAudioTone(440, 0.1, 0.05); // A4
+            } else if (type === 'smile') {
+                guideMsg = "입꼬리를 힘껏 당겨 웃는 표정을 만듭니다! 예쁘고 상냥한 내 미소를 거울에 비춰보세요.";
+                emoji = "😊";
+                playAudioTone(440, 0.1, 0.05);
+            } else if (type === 'bow') {
+                guideMsg = "미소를 지은 채로 고개를 '꾸벅' 인사합니다. 등교할 때 바로 사용할 완벽한 태도입니다!";
+                emoji = "🙇‍♂️";
+                playAudioTone(440, 0.1, 0.05);
+            }
+
+            // 음성 가이드 서비스
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(guideMsg);
+                u.lang = 'ko-KR';
+                window.speechSynthesis.speak(u);
+            }
+
+            // 안내 피드백
+            document.getElementById('camera-fallback').innerHTML = `
+                <span class="text-6xl block mb-3 animate-ping" style="animation-duration: 2s">${emoji}</span>
+                <p class="font-bold text-emerald-400 mb-2">가이드에 도전해보세요!</p>
+                <p class="text-xs text-white px-4 leading-relaxed">${guideMsg}</p>
+            `;
+        }
+
+        // 표정 연습 완료 처리
+        function confirmExpressionSuccess() {
+            showRewardModal("거울 속 내 모습이 참 아름답고 예뻤어요! 다정하고 예쁜 웃음으로 인사하는 훈련이 완료되었습니다.");
+            playAudioTone(523.25, 0.1, 0.05); // C5
+            setTimeout(() => playAudioTone(659.25, 0.1, 0.05), 80); // E5
+            setTimeout(() => playAudioTone(783.99, 0.2, 0.05), 160); // G5
+        }
+
+        /* --- STREAMING_CHUNK: 일일 미션 및 성장 다이어리 제어 로직 --- */
+        const checkedMissions = {};
+
+        function toggleMission(id, btn) {
+            if (!checkedMissions[id]) {
+                checkedMissions[id] = true;
+                btn.innerHTML = `<i class="fa-solid fa-square-check text-emerald-500"></i> 성공 완료`;
+                btn.className = "mission-btn bg-emerald-50 border-2 border-emerald-400 text-emerald-800 p-2.5 rounded-xl font-bold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition";
+                
+                // 별 획득 로직
+                addStar();
+                
+                playAudioTone(587.33, 0.1, 0.05); // D5
+                setTimeout(() => playAudioTone(698.46, 0.15, 0.05), 100); // F5
+                
+                // 메시지 상태 체크 업데이트
+                checkAllMissionsState();
+            } else {
+                checkedMissions[id] = false;
+                btn.innerHTML = `<i class="fa-regular fa-square"></i> 완료하기`;
+                btn.className = "mission-btn bg-white hover:bg-amber-100 text-slate-400 border border-slate-200 hover:border-amber-400 p-2.5 rounded-xl font-semibold text-xs sm:text-sm flex items-center gap-1 shadow-sm transition";
+                
+                // 별 빼기
+                stars = Math.max(0, stars - 1);
+                document.getElementById('star-count').textContent = stars;
+                
+                checkAllMissionsState();
+            }
+        }
+
+        function checkAllMissionsState() {
+            const count = Object.values(checkedMissions).filter(v => v).length;
+            const summary = document.getElementById('mission-summary-txt');
+            
+            if (count === 3) {
+                summary.textContent = "축하합니다! 오늘의 모든 목표를 훌륭하게 이뤄냈어요! 기적 같은 눈맞춤 대장 탄생! 🎉✨";
+                summary.className = "font-black text-emerald-800 text-sm sm:text-base animate-bounce";
+                showRewardModal("훌륭해요! 일상 생활에서의 인사 목표 세 가지를 성공적으로 실천해 주었습니다. 사랑받는 인사의 고수가 되었네요!");
+            } else if (count > 0) {
+                summary.textContent = `벌써 ${count}개의 중요한 실생활 미션을 완수했어요! 다 함께 멋진 미소를 나누어 보아요. 🌸`;
+                summary.className = "font-bold text-indigo-900 text-sm sm:text-base";
+            } else {
+                summary.textContent = "오늘의 실생활 약속 미션이 아직 남아있어요. 하나씩 실천하고 별을 모아봐요! 🌟";
+                summary.className = "font-bold text-slate-700 text-sm sm:text-base";
+            }
+        }
+
+        /* --- 리워드 및 사운드 등 유틸리티 연출 구현 --- */
+        function addStar() {
+            stars++;
+            document.getElementById('star-count').textContent = stars;
+        }
+
+        // 보상 모달 활성화 및 캔버스 축제 애니메이션 실행
+        function showRewardModal(messageText) {
+            addStar();
+            document.getElementById('modal-msg').textContent = messageText;
+            document.getElementById('reward-modal').classList.remove('hidden');
+            document.getElementById('modal-content').classList.remove('scale-95', 'opacity-0');
+            document.getElementById('modal-content').classList.add('scale-100', 'opacity-100');
+            
+            initConfetti();
+        }
+
+        function closeModal() {
+            document.getElementById('reward-modal').classList.add('hidden');
+            document.getElementById('modal-content').classList.add('scale-95');
+            document.getElementById('modal-content').classList.remove('scale-100');
+            stopConfetti();
+        }
+
+        // Web Audio API를 사용한 청각 피드백 음 합성 (Tone.js 미설치 환경 완벽 대응)
+        let audioCtx = null;
+        function playAudioTone(frequency, duration, volume) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                
+                osc.type = 'sine'; // 부드러운 사인파 주파수
+                osc.frequency.setValueAtTime(frequency, audioCtx.currentTime);
+                
+                gain.gain.setValueAtTime(volume || 0.1, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio Context is not allowed or supported yet.", e);
+            }
+        }
+
+        /* --- 폭죽 파티클 애니메이션 코드 --- */
+        let confettiCanvas = document.getElementById('confetti-canvas');
+        let ctx = confettiCanvas.getContext('2d');
+        let confettiActive = false;
+        let particles = [];
+        const colors = ['#f59e0b', '#3b82f6', '#10b981', '#ec4899', '#8b5cf6'];
+
+        function initConfetti() {
+            confettiCanvas.width = confettiCanvas.parentElement.clientWidth;
+            confettiCanvas.height = confettiCanvas.parentElement.clientHeight;
+            particles = [];
+            for (let i = 0; i < 40; i++) {
+                particles.push({
+                    x: Math.random() * confettiCanvas.width,
+                    y: Math.random() * confettiCanvas.height - confettiCanvas.height,
+                    size: Math.random() * 5 + 4,
+                    speed: Math.random() * 3 + 2,
+                    angle: Math.random() * 360,
+                    rotationSpeed: Math.random() * 2 - 1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+            confettiActive = true;
+            animateConfetti();
+        }
+
+        function animateConfetti() {
+            if (!confettiActive) return;
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            particles.forEach(p => {
+                p.y += p.speed;
+                p.angle += p.rotationSpeed;
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.angle * Math.PI / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+                ctx.restore();
+
+                if (p.y > confettiCanvas.height) {
+                    p.y = -p.size;
+                    p.x = Math.random() * confettiCanvas.width;
+                }
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        function stopConfetti() {
+            confettiActive = false;
+            ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        }
+
+        // 초기 앱 시작 상태 로드
+        window.onload = function() {
+            loadScenario();
+        }
+    </script>
+</body>
+</html>
